@@ -1,0 +1,14 @@
+[project]
+name = "creaw-ai"
+version = "0.1.0"
+description = "CrewAI ホームページ制作 営業支援システム"
+requires-python = ">=3.11"
+dependencies = [
+    "crewai[tools,google-genai]>=0.100.0",
+    "python-dotenv>=1.0.0",
+    "litellm>=1.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=68.0"]
+build-backend = "setuptools.build_meta"

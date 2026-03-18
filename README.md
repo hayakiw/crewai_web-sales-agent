@@ -1,16 +1,16 @@
 # CrewAI ホームページ制作 営業支援システム
 
-指定した都道府県内の企業のホームページを自動調査・診断し、HP制作/リニューアル提案の営業メールを生成するツールです。
+指定した地域（都道府県・市区町村）内の企業のホームページを自動調査・診断し、HP制作/リニューアル提案の営業メールを生成するツールです。
 
 ## 機能
 
 - **単体モード**: 企業名を指定して1社のHPを分析
-- **探索モード**: 都道府県 + 業種を指定し、HP改善が必要な企業を自動探索して分析
+- **探索モード**: 地域 + 業種を指定し、HP改善が必要な企業を自動探索して分析
 
 ### 処理フロー
 
-1. **見込み企業探索**（探索モードのみ）- 対象県内でHP改善が必要な企業をリストアップ
-2. **HP現状調査** - 既存HPのデザイン・構成・更新頻度等を調査
+1. **見込み企業探索**（探索モードのみ）- 対象地域内でHP改善が必要な企業をリストアップ
+2. **HP現状調査** - 既存HPのデザイン・構成・更新頻度・連絡先・SNS等を調査
 3. **HP診断** - デザイン/SEO/モバイル対応/コンテンツ/セキュリティ/集客力の6軸で評価
 4. **営業メール作成** - 診断結果に基づくHP制作提案メールを生成
 
@@ -38,7 +38,7 @@ cp .env.example .env
 ```env
 GEMINI_API_KEY=your-gemini-api-key
 SERPER_API_KEY=your-serper-api-key
-MODEL_NAME=gemini/gemini-2.5-flash-preview-05-20
+MODEL_NAME=gemini/gemini-2.5-flash
 ```
 
 ### 3. Dockerイメージのビルド
@@ -52,19 +52,19 @@ docker compose build
 ### 単体モード（1社を分析）
 
 ```bash
-docker compose run --rm creaw-ai --company "株式会社〇〇" --prefecture "鳥取県"
+docker compose run --rm creaw-ai --company "株式会社〇〇" --area "鳥取県米子市"
 ```
 
-### 探索モード（県 + 業種で企業を探索 → 分析）
+### 探索モード（地域 + 業種で企業を探索 → 分析）
 
 ```bash
-docker compose run --rm creaw-ai --prefecture "鳥取県" --industry "飲食業"
+docker compose run --rm creaw-ai --area "鳥取県米子市" --industry "飲食業"
 ```
 
 ### 探索数を指定
 
 ```bash
-docker compose run --rm creaw-ai --prefecture "鳥取県" --industry "飲食業" --max-results 3
+docker compose run --rm creaw-ai --area "鳥取県" --industry "飲食業" --max-results 3
 ```
 
 ### オプション一覧
@@ -72,7 +72,7 @@ docker compose run --rm creaw-ai --prefecture "鳥取県" --industry "飲食業"
 | オプション | 必須 | 説明 |
 |------------|------|------|
 | `--company` | △ | ターゲット企業名（単体モード時に指定） |
-| `--prefecture` | ○ | 対象都道府県 |
+| `--area` | ○ | 対象地域（例: 鳥取県、鳥取県米子市、福岡県福岡市博多区） |
 | `--industry` | △ | 業種（探索モード時に指定） |
 | `--max-results` | - | 探索モードの最大企業数（デフォルト: 5） |
 
@@ -84,7 +84,7 @@ docker compose run --rm creaw-ai --prefecture "鳥取県" --industry "飲食業"
 
 ```
 output/
-└── 鳥取県_飲食業_20260318_120000/
+└── 鳥取県米子市_飲食業_20260318_120000/
     ├── summary.md          # 全体サマリー（探索モード時）
     ├── prospects.md        # 見込み企業リスト（探索モード時）
     ├── 企業A/

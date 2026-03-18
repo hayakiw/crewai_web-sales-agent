@@ -42,36 +42,48 @@ def run_single(company_name: str, area: str, output_base: Path) -> None:
 
 def parse_prospect_list(raw_output: str) -> list[str]:
     """Prospect Agentの出力から企業名を抽出する"""
+    # 除外するラベル名（これらは企業名ではない）
+    exclude_labels = {
+        "企業名", "HPのURL", "電話番号", "メールアドレス", "SNSアカウント",
+        "事業概要", "HPの課題所感", "見込み企業リスト",
+    }
+
+    def is_valid_company(name: str) -> bool:
+        name = name.strip()
+        if not name:
+            return False
+        if name in exclude_labels:
+            return False
+        if name.startswith("http"):
+            return False
+        if len(name) > 50:
+            return False
+        return True
+
     companies = []
+    has_explicit_label = "企業名" in raw_output and ":" in raw_output
+
     for line in raw_output.split("\n"):
         line = line.strip()
-        # "- 企業名: 〇〇" パターン
-        match = re.match(r"^-\s*企業名[:：]\s*(.+)", line)
+        # "- 企業名: 〇〇" or "- **企業名**: 〇〇" パターン（最優先）
+        match = re.match(r"^-\s*\*{0,2}企業名\*{0,2}\s*[:：]\s*(.+)", line)
         if match:
             name = match.group(1).strip()
-            if name and name not in companies:
+            if is_valid_company(name) and name not in companies:
                 companies.append(name)
             continue
-        # "- **企業名**" or "**〇〇**" パターン（太字）
-        match = re.search(r"\*\*(.+?)\*\*", line)
-        if match:
-            name = match.group(1)
-            if not name.startswith("http") and len(name) < 50 and name not in companies:
-                companies.append(name)
+
+    # 「企業名:」パターンで見つからなかった場合のみ見出しパターンを試行
+    if not companies:
+        for line in raw_output.split("\n"):
+            line = line.strip()
+            # "### 1. 企業名（補足）" パターン（見出し + 番号）
+            match = re.match(r"^#{1,3}\s+\d+\.\s+(.+)", line)
+            if match:
+                name = match.group(1).strip()
+                if is_valid_company(name) and name not in companies:
+                    companies.append(name)
                 continue
-        # "## 企業名" パターン
-        match = re.match(r"^#{1,3}\s+(.+)", line)
-        if match:
-            name = match.group(1).strip()
-            if not name.startswith("http") and len(name) < 50 and name not in companies:
-                companies.append(name)
-                continue
-        # "1. 企業名" パターン
-        match = re.match(r"^\d+\.\s+(.+?)(?:\s*[（(]|$)", line)
-        if match:
-            name = match.group(1).strip()
-            if not name.startswith("http") and len(name) < 50 and name not in companies:
-                companies.append(name)
     return companies
 
 

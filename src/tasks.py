@@ -4,7 +4,9 @@ from crewai import Task, Agent
 def create_prospect_task(agent: Agent, area: str, industry: str, max_results: int) -> Task:
     return Task(
         description=(
-            f"{area}の{industry}業界で、ホームページの改善が必要と思われる企業を"
+            f"{area}で"
+            f"{'業種を問わず' if industry == '全業種' else f'{industry}業界で'}"
+            f"、ホームページの改善が必要と思われる企業を"
             f"最大{max_results}社探索してください。\n\n"
             "以下の条件に該当する企業を優先的にリストアップしてください:\n"
             "- ホームページが存在しない、またはデザインが明らかに古い\n"
@@ -12,7 +14,8 @@ def create_prospect_task(agent: Agent, area: str, industry: str, max_results: in
             "- 情報が長期間更新されていない\n"
             "- Google検索で上位に表示されていない\n"
             "- HTTPSに対応していない\n\n"
-            f"検索時は「{area} {industry}」「{area} {industry} 会社」"
+            f"検索時は「{area} 企業」「{area} 会社」"
+            f"{'「' + area + ' ' + industry + '」' if industry != '全業種' else ''}"
             "などのキーワードで検索し、実際にHPを確認してください。"
         ),
         expected_output=(

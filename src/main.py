@@ -143,12 +143,12 @@ def main() -> None:
         # 単体モード
         output_base = project_root / "output" / f"{sanitize_filename(args.company)}_{timestamp}"
         run_single(args.company, args.area, output_base)
-    elif args.industry:
-        # 探索モード
-        output_base = project_root / "output" / f"{sanitize_filename(args.area)}_{sanitize_filename(args.industry)}_{timestamp}"
-        run_explore(args.area, args.industry, args.max_results, output_base)
     else:
-        parser.error("--company または --industry のいずれかを指定してください")
+        # 探索モード（業種指定なしの場合は全業種）
+        industry = args.industry or "全業種"
+        dir_label = f"{sanitize_filename(args.area)}_{sanitize_filename(industry)}_{timestamp}"
+        output_base = project_root / "output" / dir_label
+        run_explore(args.area, industry, args.max_results, output_base)
 
     print(f"\n{'='*60}")
     print(f"  全処理完了! 結果: {output_base}")

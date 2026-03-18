@@ -188,7 +188,7 @@ docker compose run --rm creaw-ai --area "鳥取県米子市" --industry "飲食�
 #   --company     ターゲット企業名（単体モード）
 #   --area        対象地域（必須、例: 鳥取県、鳥取県米子市）
 #   --industry    業種（探索モードで必須）
-#   --max-results 探索モードの最大企業数（デフォルト: 5）
+#   --max-results 探索モードの最大企業数（デフォルト: 20）
 ```
 
 ## 8. 実行フロー

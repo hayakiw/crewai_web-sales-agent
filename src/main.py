@@ -132,7 +132,7 @@ def main() -> None:
     parser.add_argument("--company", type=str, help="ターゲット企業名（単体モード）")
     parser.add_argument("--area", type=str, required=True, help="対象地域（例: 鳥取県米子市、福岡県）")
     parser.add_argument("--industry", type=str, help="業種（探索モードで必須）")
-    parser.add_argument("--max-results", type=int, default=5, help="探索モードの最大企業数（デフォルト: 5）")
+    parser.add_argument("--max-results", type=int, default=20, help="探索モードの最大企業数（デフォルト: 20）")
     args = parser.parse_args()
 
     # 出力ディレクトリ
